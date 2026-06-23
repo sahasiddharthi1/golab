@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Lab — Learn Go with AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🦫</span>
+        <div>
+          <div class="logo-name">Go Lab</div>
+          <div class="logo-sub">groq-powered · free</div>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="quiz">📋 Quiz</button>
+      <button class="tab" data-tab="debug">🐛 Debug</button>
+      <button class="tab" data-tab="syntax">⌨️ Syntax</button>
+    </nav>
+    <div class="stats">
+      <div class="stat-box"><span class="stat-num" id="pts">0</span><span class="stat-label">pts</span></div>
+      <div class="stat-box"><span class="stat-num" id="correct">0</span><span class="stat-label">correct</span></div>
+      <div class="stat-box"><span class="stat-num" id="done">0</span><span class="stat-label">done</span></div>
+    </div>
+  </header>
+
+  <!-- API Key Banner -->
+  <div class="api-banner" id="apiBanner">
+    <span class="banner-icon">⚡</span>
+    <span>Add your free Groq API key for AI-generated questions</span>
+    <button class="btn-add-key" onclick="showApiModal()">Add key →</button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- QUIZ TAB -->
+    <div class="tab-content active" id="tab-quiz">
+      <div class="section-header">
+        <h1 class="section-title">📋 Quiz</h1>
+        <p class="section-sub">Multiple choice — AI explains why you got it wrong</p>
+      </div>
+
+      <div class="topic-bar">
+        <div class="topics" id="quizTopics">
+          <button class="topic-btn active" data-topic="all">All</button>
+          <button class="topic-btn" data-topic="goroutines">Goroutines</button>
+          <button class="topic-btn" data-topic="channels">Channels</button>
+          <button class="topic-btn" data-topic="interfaces">Interfaces</button>
+          <button class="topic-btn" data-topic="errors">Error Handling</button>
+          <button class="topic-btn" data-topic="maps">Maps & Slices</button>
+          <button class="topic-btn" data-topic="structs">Structs</button>
+        </div>
+        <div class="difficulty-select">
+          <select id="quizDifficulty">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="question-nav" id="quizNav"></div>
+
+      <div class="question-card" id="quizCard">
+        <div class="loading-state" id="quizLoading">
+          <div class="spinner"></div>
+          <p>Generating questions with AI...</p>
+        </div>
+        <div id="quizQuestion" style="display:none">
+          <div class="q-meta">
+            <span class="q-tag topic-tag" id="qTopic"></span>
+            <span class="q-tag diff-tag" id="qDiff"></span>
+            <span class="q-counter" id="qCounter"></span>
+          </div>
+          <p class="q-text" id="qText"></p>
+          <div class="code-block" id="qCode" style="display:none"><pre><code id="qCodeContent"></code></pre></div>
+          <div class="options" id="qOptions"></div>
+          <div class="explanation" id="qExplanation" style="display:none">
+            <div class="exp-header">
+              <span class="exp-icon">🤖</span>
+              <span>AI Explanation</span>
+              <div class="spinner-sm" id="expSpinner"></div>
+            </div>
+            <p id="expText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-secondary" id="quizSkip" onclick="skipQuestion()">Skip</button>
+        <button class="btn-primary" id="quizNext" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+
+      <div class="generate-more" id="quizGenMore" style="display:none">
+        <p>🎉 You finished all questions!</p>
+        <button class="btn-generate" onclick="generateMoreQuiz()">
+          <span class="gen-icon">✨</span> Generate more questions
+        </button>
+        <p class="gen-sub" id="weakTopicsHint"></p>
+      </div>
+    </div>
+
+    <!-- DEBUG TAB -->
+    <div class="tab-content" id="tab-debug">
+      <div class="section-header">
+        <h1 class="section-title">🐛 Debug</h1>
+        <p class="section-sub">Find and fix the bug in each snippet</p>
+      </div>
+
+      <div class="topic-bar">
+        <div class="topics" id="debugTopics">
+          <button class="topic-btn active" data-topic="all">All</button>
+          <button class="topic-btn" data-topic="goroutines">Goroutines</button>
+          <button class="topic-btn" data-topic="pointers">Pointers</button>
+          <button class="topic-btn" data-topic="loops">Loops</button>
+          <button class="topic-btn" data-topic="types">Types</button>
+          <button class="topic-btn" data-topic="concurrency">Concurrency</button>
+        </div>
+        <div class="difficulty-select">
+          <select id="debugDifficulty">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="question-nav" id="debugNav"></div>
+
+      <div class="question-card" id="debugCard">
+        <div class="loading-state" id="debugLoading">
+          <div class="spinner"></div>
+          <p>Generating buggy code...</p>
+        </div>
+        <div id="debugQuestion" style="display:none">
+          <div class="q-meta">
+            <span class="q-tag topic-tag" id="dbTopic"></span>
+            <span class="q-tag diff-tag" id="dbDiff"></span>
+            <span class="q-counter" id="dbCounter"></span>
+          </div>
+          <p class="q-text" id="dbText"></p>
+          <div class="code-block buggy-code">
+            <div class="code-header">
+              <span>buggy.go</span>
+              <span class="bug-badge">🐛 contains a bug</span>
+            </div>
+            <pre><code id="dbCode"></code></pre>
+          </div>
+          <div class="debug-input-area">
+            <label class="input-label">Describe the bug and how to fix it:</label>
+            <textarea id="dbAnswer" placeholder="The bug is on line X... The fix is to..."></textarea>
+          </div>
+          <button class="btn-submit" onclick="submitDebug()">Submit Answer</button>
+          <div class="explanation" id="dbExplanation" style="display:none">
+            <div class="exp-header">
+              <span class="exp-icon">🤖</span>
+              <span>AI Analysis</span>
+              <div class="spinner-sm" id="dbExpSpinner"></div>
+            </div>
+            <div class="correct-code" id="dbCorrectCode" style="display:none">
+              <div class="code-header"><span>fixed.go</span><span class="fix-badge">✅ fixed</span></div>
+              <pre><code id="dbFixedCode"></code></pre>
+            </div>
+            <p id="dbExpText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-secondary" onclick="skipDebug()">Skip</button>
+        <button class="btn-primary" id="debugNext" onclick="nextDebug()" disabled>Next →</button>
+      </div>
+
+      <div class="generate-more" id="debugGenMore" style="display:none">
+        <p>🎉 You've debugged everything!</p>
+        <button class="btn-generate" onclick="generateMoreDebug()">
+          <span class="gen-icon">✨</span> Generate more buggy code
+        </button>
+      </div>
+    </div>
+
+    <!-- SYNTAX TAB -->
+    <div class="tab-content" id="tab-syntax">
+      <div class="section-header">
+        <h1 class="section-title">⌨️ Syntax</h1>
+        <p class="section-sub">Fill in the blanks — type the missing Go syntax</p>
+      </div>
+
+      <div class="topic-bar">
+        <div class="topics" id="syntaxTopics">
+          <button class="topic-btn active" data-topic="all">All</button>
+          <button class="topic-btn" data-topic="declarations">Declarations</button>
+          <button class="topic-btn" data-topic="functions">Functions</button>
+          <button class="topic-btn" data-topic="goroutines">Goroutines</button>
+          <button class="topic-btn" data-topic="channels">Channels</button>
+          <button class="topic-btn" data-topic="interfaces">Interfaces</button>
+        </div>
+        <div class="difficulty-select">
+          <select id="syntaxDifficulty">
+            <option value="beginner" selected>Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="question-nav" id="syntaxNav"></div>
+
+      <div class="question-card" id="syntaxCard">
+        <div class="loading-state" id="syntaxLoading">
+          <div class="spinner"></div>
+          <p>Generating syntax exercises...</p>
+        </div>
+        <div id="syntaxQuestion" style="display:none">
+          <div class="q-meta">
+            <span class="q-tag topic-tag" id="synTopic"></span>
+            <span class="q-tag diff-tag" id="synDiff"></span>
+            <span class="q-counter" id="synCounter"></span>
+          </div>
+          <p class="q-text" id="synText"></p>
+          <div class="syntax-code-area">
+            <pre class="syntax-pre" id="synCodeDisplay"></pre>
+            <div class="syntax-inputs" id="synInputs"></div>
+          </div>
+          <div class="explanation" id="synExplanation" style="display:none">
+            <div class="exp-header">
+              <span class="exp-icon">🤖</span>
+              <span>Explanation</span>
+            </div>
+            <p id="synExpText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-secondary" onclick="skipSyntax()">Skip</button>
+        <button class="btn-primary" id="syntaxNext" onclick="nextSyntax()" disabled>Next →</button>
+      </div>
+
+      <div class="generate-more" id="syntaxGenMore" style="display:none">
+        <p>🎉 All syntax exercises done!</p>
+        <button class="btn-generate" onclick="generateMoreSyntax()">
+          <span class="gen-icon">✨</span> Generate more exercises
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="apiModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add AI API Key</h2>
+      <button onclick="closeApiModal()" class="modal-close">✕</button>
+    </div>
+    <p class="modal-desc">Add a Groq or Gemini API key to enable AI-generated questions. Keys are stored locally in your browser.</p>
+    
+    <div class="api-tabs">
+      <button class="api-tab-btn active" onclick="switchApiTab('groq')">⚡ Groq (recommended)</button>
+      <button class="api-tab-btn" onclick="switchApiTab('gemini')">✨ Gemini</button>
+    </div>
+
+    <div id="groqApiForm">
+      <p class="api-help">Get a free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a> — no credit card needed</p>
+      <input type="password" id="groqKeyInput" placeholder="gsk_..." class="api-input">
+    </div>
+    <div id="geminiApiForm" style="display:none">
+      <p class="api-help">Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></p>
+      <input type="password" id="geminiKeyInput" placeholder="AIza..." class="api-input">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeApiModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
