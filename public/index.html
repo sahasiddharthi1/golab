@@ -10,7 +10,6 @@
 </head>
 <body>
 <div id="app">
-  <!-- Header -->
   <header class="header">
     <div class="header-left">
       <div class="logo">
@@ -25,6 +24,8 @@
       <button class="tab active" data-tab="quiz">📋 Quiz</button>
       <button class="tab" data-tab="debug">🐛 Debug</button>
       <button class="tab" data-tab="syntax">⌨️ Syntax</button>
+      <button class="tab" data-tab="backend">🚀 Backend</button>
+      <button class="tab" data-tab="resume">📄 Resume</button>
     </nav>
     <div class="stats">
       <div class="stat-box"><span class="stat-num" id="pts">0</span><span class="stat-label">pts</span></div>
@@ -33,22 +34,20 @@
     </div>
   </header>
 
-  <!-- API Key Banner -->
   <div class="api-banner" id="apiBanner">
     <span class="banner-icon">⚡</span>
     <span>Add your free Groq API key for AI-generated questions</span>
     <button class="btn-add-key" onclick="showApiModal()">Add key →</button>
   </div>
 
-  <!-- Main Content -->
   <main class="main">
+
     <!-- QUIZ TAB -->
     <div class="tab-content active" id="tab-quiz">
       <div class="section-header">
         <h1 class="section-title">📋 Quiz</h1>
         <p class="section-sub">Multiple choice — AI explains why you got it wrong</p>
       </div>
-
       <div class="topic-bar">
         <div class="topics" id="quizTopics">
           <button class="topic-btn active" data-topic="all">All</button>
@@ -59,22 +58,15 @@
           <button class="topic-btn" data-topic="maps">Maps & Slices</button>
           <button class="topic-btn" data-topic="structs">Structs</button>
         </div>
-        <div class="difficulty-select">
-          <select id="quizDifficulty">
-            <option value="beginner">Beginner</option>
-            <option value="intermediate" selected>Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </div>
+        <select id="quizDifficulty" class="diff-select">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
       </div>
-
       <div class="question-nav" id="quizNav"></div>
-
       <div class="question-card" id="quizCard">
-        <div class="loading-state" id="quizLoading">
-          <div class="spinner"></div>
-          <p>Generating questions with AI...</p>
-        </div>
+        <div class="loading-state" id="quizLoading"><div class="spinner"></div><p>Generating questions...</p></div>
         <div id="quizQuestion" style="display:none">
           <div class="q-meta">
             <span class="q-tag topic-tag" id="qTopic"></span>
@@ -85,26 +77,18 @@
           <div class="code-block" id="qCode" style="display:none"><pre><code id="qCodeContent"></code></pre></div>
           <div class="options" id="qOptions"></div>
           <div class="explanation" id="qExplanation" style="display:none">
-            <div class="exp-header">
-              <span class="exp-icon">🤖</span>
-              <span>AI Explanation</span>
-              <div class="spinner-sm" id="expSpinner"></div>
-            </div>
+            <div class="exp-header"><span>🤖</span><span>AI Explanation</span><div class="spinner-sm" id="expSpinner"></div></div>
             <p id="expText"></p>
           </div>
         </div>
       </div>
-
       <div class="card-footer">
         <button class="btn-secondary" id="quizSkip" onclick="skipQuestion()">Skip</button>
         <button class="btn-primary" id="quizNext" onclick="nextQuestion()" disabled>Next →</button>
       </div>
-
       <div class="generate-more" id="quizGenMore" style="display:none">
         <p>🎉 You finished all questions!</p>
-        <button class="btn-generate" onclick="generateMoreQuiz()">
-          <span class="gen-icon">✨</span> Generate more questions
-        </button>
+        <button class="btn-generate" onclick="generateMoreQuiz()"><span>✨</span> Generate more questions</button>
         <p class="gen-sub" id="weakTopicsHint"></p>
       </div>
     </div>
@@ -115,7 +99,6 @@
         <h1 class="section-title">🐛 Debug</h1>
         <p class="section-sub">Find and fix the bug in each snippet</p>
       </div>
-
       <div class="topic-bar">
         <div class="topics" id="debugTopics">
           <button class="topic-btn active" data-topic="all">All</button>
@@ -125,22 +108,15 @@
           <button class="topic-btn" data-topic="types">Types</button>
           <button class="topic-btn" data-topic="concurrency">Concurrency</button>
         </div>
-        <div class="difficulty-select">
-          <select id="debugDifficulty">
-            <option value="beginner">Beginner</option>
-            <option value="intermediate" selected>Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </div>
+        <select id="debugDifficulty" class="diff-select">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
       </div>
-
       <div class="question-nav" id="debugNav"></div>
-
       <div class="question-card" id="debugCard">
-        <div class="loading-state" id="debugLoading">
-          <div class="spinner"></div>
-          <p>Generating buggy code...</p>
-        </div>
+        <div class="loading-state" id="debugLoading"><div class="spinner"></div><p>Generating buggy code...</p></div>
         <div id="debugQuestion" style="display:none">
           <div class="q-meta">
             <span class="q-tag topic-tag" id="dbTopic"></span>
@@ -149,10 +125,7 @@
           </div>
           <p class="q-text" id="dbText"></p>
           <div class="code-block buggy-code">
-            <div class="code-header">
-              <span>buggy.go</span>
-              <span class="bug-badge">🐛 contains a bug</span>
-            </div>
+            <div class="code-header"><span>buggy.go</span><span class="bug-badge">🐛 contains a bug</span></div>
             <pre><code id="dbCode"></code></pre>
           </div>
           <div class="debug-input-area">
@@ -161,11 +134,7 @@
           </div>
           <button class="btn-submit" onclick="submitDebug()">Submit Answer</button>
           <div class="explanation" id="dbExplanation" style="display:none">
-            <div class="exp-header">
-              <span class="exp-icon">🤖</span>
-              <span>AI Analysis</span>
-              <div class="spinner-sm" id="dbExpSpinner"></div>
-            </div>
+            <div class="exp-header"><span>🤖</span><span>AI Analysis</span><div class="spinner-sm" id="dbExpSpinner"></div></div>
             <div class="correct-code" id="dbCorrectCode" style="display:none">
               <div class="code-header"><span>fixed.go</span><span class="fix-badge">✅ fixed</span></div>
               <pre><code id="dbFixedCode"></code></pre>
@@ -174,17 +143,13 @@
           </div>
         </div>
       </div>
-
       <div class="card-footer">
         <button class="btn-secondary" onclick="skipDebug()">Skip</button>
         <button class="btn-primary" id="debugNext" onclick="nextDebug()" disabled>Next →</button>
       </div>
-
       <div class="generate-more" id="debugGenMore" style="display:none">
         <p>🎉 You've debugged everything!</p>
-        <button class="btn-generate" onclick="generateMoreDebug()">
-          <span class="gen-icon">✨</span> Generate more buggy code
-        </button>
+        <button class="btn-generate" onclick="generateMoreDebug()"><span>✨</span> Generate more buggy code</button>
       </div>
     </div>
 
@@ -194,7 +159,6 @@
         <h1 class="section-title">⌨️ Syntax</h1>
         <p class="section-sub">Fill in the blanks — type the missing Go syntax</p>
       </div>
-
       <div class="topic-bar">
         <div class="topics" id="syntaxTopics">
           <button class="topic-btn active" data-topic="all">All</button>
@@ -204,22 +168,15 @@
           <button class="topic-btn" data-topic="channels">Channels</button>
           <button class="topic-btn" data-topic="interfaces">Interfaces</button>
         </div>
-        <div class="difficulty-select">
-          <select id="syntaxDifficulty">
-            <option value="beginner" selected>Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </div>
+        <select id="syntaxDifficulty" class="diff-select">
+          <option value="beginner" selected>Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
       </div>
-
       <div class="question-nav" id="syntaxNav"></div>
-
       <div class="question-card" id="syntaxCard">
-        <div class="loading-state" id="syntaxLoading">
-          <div class="spinner"></div>
-          <p>Generating syntax exercises...</p>
-        </div>
+        <div class="loading-state" id="syntaxLoading"><div class="spinner"></div><p>Generating syntax exercises...</p></div>
         <div id="syntaxQuestion" style="display:none">
           <div class="q-meta">
             <span class="q-tag topic-tag" id="synTopic"></span>
@@ -232,27 +189,148 @@
             <div class="syntax-inputs" id="synInputs"></div>
           </div>
           <div class="explanation" id="synExplanation" style="display:none">
-            <div class="exp-header">
-              <span class="exp-icon">🤖</span>
-              <span>Explanation</span>
-            </div>
+            <div class="exp-header"><span>🤖</span><span>Explanation</span></div>
             <p id="synExpText"></p>
           </div>
         </div>
       </div>
-
       <div class="card-footer">
         <button class="btn-secondary" onclick="skipSyntax()">Skip</button>
         <button class="btn-primary" id="syntaxNext" onclick="nextSyntax()" disabled>Next →</button>
       </div>
-
       <div class="generate-more" id="syntaxGenMore" style="display:none">
         <p>🎉 All syntax exercises done!</p>
-        <button class="btn-generate" onclick="generateMoreSyntax()">
-          <span class="gen-icon">✨</span> Generate more exercises
-        </button>
+        <button class="btn-generate" onclick="generateMoreSyntax()"><span>✨</span> Generate more exercises</button>
       </div>
     </div>
+
+    <!-- BACKEND TAB -->
+    <div class="tab-content" id="tab-backend">
+      <div class="section-header">
+        <h1 class="section-title">🚀 Go Backend & APIs</h1>
+        <p class="section-sub">Mixed questions — REST APIs, routing, middleware in Go</p>
+      </div>
+      <div class="topic-bar">
+        <div class="topics" id="backendTopics">
+          <button class="topic-btn active" data-topic="all">All</button>
+          <button class="topic-btn" data-topic="rest">REST APIs</button>
+          <button class="topic-btn" data-topic="routing">Routing</button>
+          <button class="topic-btn" data-topic="middleware">Middleware</button>
+          <button class="topic-btn" data-topic="handlers">Handlers</button>
+          <button class="topic-btn" data-topic="json">JSON</button>
+          <button class="topic-btn" data-topic="auth">Auth</button>
+        </div>
+        <select id="backendDifficulty" class="diff-select">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="q-type-toggle">
+        <span class="toggle-label">Question type:</span>
+        <div class="toggle-btns" id="backendTypeToggle">
+          <button class="toggle-btn active" data-type="all">All</button>
+          <button class="toggle-btn" data-type="mcq">MCQ</button>
+          <button class="toggle-btn" data-type="descriptive">Descriptive</button>
+          <button class="toggle-btn" data-type="debug">Debug</button>
+          <button class="toggle-btn" data-type="syntax">Syntax</button>
+        </div>
+      </div>
+      <div class="question-nav" id="backendNav"></div>
+      <div class="question-card" id="backendCard">
+        <div class="loading-state" id="backendLoading"><div class="spinner"></div><p>Generating backend questions...</p></div>
+        <div id="backendQuestion" style="display:none"></div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-secondary" onclick="skipBackend()">Skip</button>
+        <button class="btn-primary" id="backendNext" onclick="nextBackend()" disabled>Next →</button>
+      </div>
+      <div class="generate-more" id="backendGenMore" style="display:none">
+        <p>🎉 All backend questions done!</p>
+        <button class="btn-generate" onclick="generateMoreBackend()"><span>✨</span> Generate more backend questions</button>
+        <p class="gen-sub" id="backendWeakHint"></p>
+      </div>
+    </div>
+
+    <!-- RESUME TAB -->
+    <div class="tab-content" id="tab-resume">
+      <div class="section-header">
+        <h1 class="section-title">📄 Resume Interview</h1>
+        <p class="section-sub">AI asks you infinite interview questions based on your resume</p>
+      </div>
+
+      <div id="resumeUploadArea">
+        <div class="upload-zone" id="uploadZone"
+          onclick="document.getElementById('resumeFileInput').click()"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="handleResumeDrop(event)">
+          <div class="upload-icon">📄</div>
+          <p class="upload-title">Drop your resume PDF here</p>
+          <p class="upload-sub">or click to browse</p>
+          <p class="upload-hint">PDF only · stays in your browser · never uploaded to any server</p>
+        </div>
+        <input type="file" id="resumeFileInput" accept=".pdf" style="display:none" onchange="handleResumeFile(event)">
+      </div>
+
+      <div id="resumeLoadedArea" style="display:none">
+        <div class="resume-loaded-bar">
+          <span class="resume-file-icon">📄</span>
+          <span id="resumeFileName" class="resume-file-name"></span>
+          <span class="resume-loaded-badge">✅ Loaded</span>
+          <button class="btn-change-resume" onclick="changeResume()">Change →</button>
+        </div>
+
+        <div class="topic-bar" style="margin-top:14px">
+          <div class="toggle-btns" id="resumeModeToggle">
+            <button class="toggle-btn active" data-mode="both" onclick="setResumeMode('both',this)">Both modes</button>
+            <button class="toggle-btn" data-mode="technical" onclick="setResumeMode('technical',this)">Technical only</button>
+            <button class="toggle-btn" data-mode="behavioral" onclick="setResumeMode('behavioral',this)">Behavioral only</button>
+          </div>
+          <select id="resumeDifficulty" class="diff-select">
+            <option value="junior">Junior</option>
+            <option value="mid" selected>Mid-level</option>
+            <option value="senior">Senior</option>
+          </select>
+        </div>
+
+        <div class="question-nav" id="resumeNav"></div>
+
+        <div class="question-card" id="resumeCard">
+          <div class="loading-state" id="resumeLoading"><div class="spinner"></div><p>Reading your resume...</p></div>
+          <div id="resumeQuestion" style="display:none">
+            <div class="q-meta">
+              <span class="q-tag topic-tag" id="rqType"></span>
+              <span class="q-tag diff-tag" id="rqDiff"></span>
+              <span class="q-counter" id="rqCounter"></span>
+            </div>
+            <p class="q-text" id="rqText"></p>
+            <div class="code-block" id="rqCode" style="display:none"><pre><code id="rqCodeContent"></code></pre></div>
+            <div class="resume-answer-area" id="resumeAnswerArea">
+              <label class="input-label">Your answer:</label>
+              <textarea id="rqAnswer" placeholder="Type your answer here..."></textarea>
+              <button class="btn-submit" onclick="submitResumeAnswer()">Submit Answer</button>
+            </div>
+            <div class="explanation" id="rqExplanation" style="display:none">
+              <div class="exp-header"><span>🤖</span><span>AI Feedback</span><div class="spinner-sm" id="rqExpSpinner"></div></div>
+              <p id="rqExpText"></p>
+            </div>
+            <div class="options" id="rqOptions" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button class="btn-secondary" onclick="skipResume()">Skip</button>
+          <button class="btn-primary" id="resumeNext" onclick="nextResume()" disabled>Next →</button>
+        </div>
+
+        <div class="generate-more" id="resumeGenMore" style="display:none">
+          <p>🎉 Round complete!</p>
+          <button class="btn-generate" onclick="generateMoreResume()"><span>✨</span> Generate more interview questions</button>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -263,13 +341,11 @@
       <h2>Add AI API Key</h2>
       <button onclick="closeApiModal()" class="modal-close">✕</button>
     </div>
-    <p class="modal-desc">Add a Groq or Gemini API key to enable AI-generated questions. Keys are stored locally in your browser.</p>
-    
+    <p class="modal-desc">Add a Groq or Gemini API key to enable AI-generated questions. Keys are stored locally in your browser only.</p>
     <div class="api-tabs">
       <button class="api-tab-btn active" onclick="switchApiTab('groq')">⚡ Groq (recommended)</button>
       <button class="api-tab-btn" onclick="switchApiTab('gemini')">✨ Gemini</button>
     </div>
-
     <div id="groqApiForm">
       <p class="api-help">Get a free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a> — no credit card needed</p>
       <input type="password" id="groqKeyInput" placeholder="gsk_..." class="api-input">
@@ -278,7 +354,6 @@
       <p class="api-help">Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></p>
       <input type="password" id="geminiKeyInput" placeholder="AIza..." class="api-input">
     </div>
-
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeApiModal()">Cancel</button>
       <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
@@ -289,5 +364,7 @@
 <script src="questions.js"></script>
 <script src="ai.js"></script>
 <script src="app.js"></script>
+<script src="resume.js"></script>
+<script src="backend.js"></script>
 </body>
 </html>

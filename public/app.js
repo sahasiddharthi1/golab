@@ -74,8 +74,9 @@ function setupTabs() {
   });
 }
 
+// FIND this function and REPLACE with:
 function setupTopicButtons() {
-  ['quiz', 'debug', 'syntax'].forEach(tab => {
+  ['quiz', 'debug', 'syntax', 'backend'].forEach(tab => {
     const container = document.getElementById(`${tab}Topics`);
     if (!container) return;
     container.addEventListener('click', e => {
@@ -83,14 +84,14 @@ function setupTopicButtons() {
       if (!btn) return;
       container.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      State[tab].topic = btn.dataset.topic;
+      if (State[tab]) State[tab].topic = btn.dataset.topic;
       if (tab === 'quiz') reloadQuizForTopic();
       if (tab === 'debug') reloadDebugForTopic();
       if (tab === 'syntax') reloadSyntaxForTopic();
+      if (tab === 'backend') reloadBackend();
     });
   });
 }
-
 function setupDifficultySelects() {
   ['quiz', 'debug', 'syntax'].forEach(tab => {
     const sel = document.getElementById(`${tab}Difficulty`);
